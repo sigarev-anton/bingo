@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бинго 4x4</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .bingo-cell {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.3s ease;
+            text-align: center;
+            padding: 8px;
+            user-select: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            line-height: 1.2;
+        }
+
+        .bingo-cell:hover:not(.selected) {
+            background: linear-gradient(145deg, #f0f8ff, #e0f0ff);
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .bingo-cell.selected {
+            background: linear-gradient(145deg, #4CAF50, #45a049);
+            border-color: #2e7d32;
+            color: white;
+            transform: scale(0.95);
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .bingo-celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .bingo-message {
+            background: linear-gradient(145deg, #FFD700, #FFA500);
+            color: #333;
+            font-size: 4em;
+            font-weight: bold;
+            padding: 40px 60px;
+            border-radius: 25px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            animation: bounce 1s infinite alternate;
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+        }
+
+        @keyframes bounce {
+            from {
+                transform: scale(1);
+            }
+            to {
+                transform: scale(1.1);
+            }
+        }
+
+        .reset-btn {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: linear-gradient(145deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .reset-btn:hover {
+            background: linear-gradient(145deg, #ee5a52, #ff6b6b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        @media (max-width: 480px) {
+            .bingo-cell {
+                width: 70px;
+                height: 70px;
+                font-size: 10px;
+            }
+            
+            .bingo-message {
+                font-size: 2.5em;
+                padding: 30px 40px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 DEV BINGO 🔥</h1>
+        <div class="bingo-grid" id="bingoGrid">
+            <!-- Клетки будут добавлены через JavaScript -->
+        </div>
+        <button class="reset-btn" onclick="resetGame()">🔄 Новая игра</button>
+    </div>
+
+    <div class="bingo-celebration" id="celebration">
+        <div class="bingo-message">🎉 БИНГО! 🎉</div>
+    </div>
+
+    <script>
+        // Контент для клеток бинго
+        const bingoContent = [
+            "С ночи куча алертов",
+            "Закончились TRX, iduserid опять пишет что выводы процессятся за энергию",
+            "Можете срочно посмотреть, вип клиент? (деп на 5$)",
+            "Пришли спрашивать за красные строки в таблице",
+            "Л2 снова использовали какой-то рандомный тег",
+            "Слетел nonce у котла, всё стало колом",
+            "Зарезолвил алерты, тут же пришел новый",
+            "Сказал бизнесу что не хватает денег в USDT, а на самом деле в TRX",
+            "Пизданулся Chain",
+            "Бизнес пришел спрашивать почему на депозитник с котла нельзя кинуть",
+            "В таблицу накидали новых записей прям в 8 вечера",
+            "Отменил все выводы с second step approve",
+            "\"Переотправьте колбек\" (список 20 транз)",
+            "В таблице ссылка на кошелек вместо сканера",
+            "Пришлось будить Илью",
+            "Пизданулся Crystal"
+        ];
+
+        let selectedCells = new Set();
+        const totalCells = 16;
+
+        function createGrid() {
+            const grid = document.getElementById('bingoGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < totalCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'bingo-cell';
+                cell.textContent = bingoContent[i];
+                cell.onclick = () => toggleCell(i, cell);
+                grid.appendChild(cell);
+            }
+        }
+
+        function toggleCell(index, cellElement) {
+            if (selectedCells.has(index)) {
+                selectedCells.delete(index);
+                cellElement.classList.remove('selected');
+            } else {
+                selectedCells.add(index);
+                cellElement.classList.add('selected');
+                
+                // Проверяем, заполнены ли все клетки
+                if (selectedCells.size === totalCells) {
+                    setTimeout(showBingo, 300);
+                }
+            }
+        }
+
+        function showBingo() {
+            document.getElementById('celebration').style.display = 'flex';
+            
+            // Автоматически скрыть через 3 секунды
+            setTimeout(() => {
+                document.getElementById('celebration').style.display = 'none';
+            }, 3000);
+        }
+
+        function resetGame() {
+            selectedCells.clear();
+            const cells = document.querySelectorAll('.bingo-cell');
+            cells.forEach(cell => cell.classList.remove('selected'));
+            document.getElementById('celebration').style.display = 'none';
+        }
+
+        // Скрыть поздравление при клике на него
+        document.getElementById('celebration').onclick = function() {
+            this.style.display = 'none';
+        };
+
+        // Инициализация игры
+        createGrid();
+    </script>
+</body>
+</html>
